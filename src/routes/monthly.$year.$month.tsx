@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 
-import { HandwritingCanvas } from "@/components/HandwritingCanvas";
+import { HandwritingCanvas, type BoardBg } from "@/components/HandwritingCanvas";
 import { MiniCalendar } from "@/components/MiniCalendar";
 import { MonthlyChecklist } from "@/components/MonthlyChecklist";
 import { PageShell } from "@/components/PageShell";

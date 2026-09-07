@@ -79,7 +79,26 @@ function MonthlyPage() {
           value={fields["checklist"]}
           onChange={(next) => setField("checklist", next)}
         />
-        <HandwritingCanvas pageId={id} pageType="monthly" grid minHeight={520} label="월간 메모" />
+        <HandwritingCanvas
+          pageId={id}
+          pageType="monthly"
+          background={(fields["canvasBg"] as BoardBg | undefined) ?? "none"}
+          onBackgroundChange={(bg) => setField("canvasBg", bg)}
+          textsValue={fields["canvasTexts"]}
+          onTextsChange={(json) => setField("canvasTexts", json)}
+          zoom={zoom}
+          onZoomChange={(z) => setField("canvasZoom", String(z))}
+          fixed={{
+            baseWidth,
+            baseHeight,
+            cols,
+            rows,
+            onChange: (c, r) => setField("canvasGrid", `${c},${r}`),
+            onFixBase: (w, h) => {
+              if (!fields["canvasBase"]) setField("canvasBase", `${w},${h}`);
+            },
+          }}
+        />
       </div>
     </PageShell>
   );

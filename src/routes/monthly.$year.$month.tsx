@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 
-import { HandwritingCanvas } from "@/components/HandwritingCanvas";
+import { HandwritingCanvas, type BoardBg } from "@/components/HandwritingCanvas";
 import { MiniCalendar } from "@/components/MiniCalendar";
 import { MonthlyChecklist } from "@/components/MonthlyChecklist";
 import { PageShell } from "@/components/PageShell";
@@ -20,6 +20,14 @@ export const Route = createFileRoute("/monthly/$year/$month")({
   component: MonthlyPage,
 });
 
+function parsePair(raw: string | undefined, fallback: [number, number]): [number, number] {
+  const [a, b] = (raw ?? "").split(",").map(Number);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || (a as number) <= 0 || (b as number) <= 0) {
+    return fallback;
+  }
+  return [a as number, b as number];
+}
+
 function MonthlyPage() {
   const { year, month } = Route.useParams();
   const y = Number(year);
@@ -27,6 +35,11 @@ function MonthlyPage() {
   const id = monthlyId(y, m);
   const { fields, setField, status } = usePageText(id, "monthly");
   const navigate = useNavigate();
+
+  // 0,0 = 아직 고정되지 않음 → 필기판이 스크롤 영역 크기에 반응형으로 맞춰짐
+  const [baseWidth, baseHeight] = parsePair(fields["canvasBase"], [0, 0]);
+  const [cols, rows] = parsePair(fields["canvasGrid"], [1, 1]);
+  const zoom = Number(fields["canvasZoom"]) || 1;
   const touchStartX = useRef<number | null>(null);
 
   const goMonth = (delta: number) => {
@@ -66,7 +79,26 @@ function MonthlyPage() {
           value={fields["checklist"]}
           onChange={(next) => setField("checklist", next)}
         />
-        <HandwritingCanvas pageId={id} pageType="monthly" grid minHeight={520} label="월간 메모" />
+        <HandwritingCanvas
+          pageId={id}
+          pageType="monthly"
+          background={(fields["canvasBg"] as BoardBg | undefined) ?? "none"}
+          onBackgroundChange={(bg) => setField("canvasBg", bg)}
+          textsValue={fields["canvasTexts"]}
+          onTextsChange={(json) => setField("canvasTexts", json)}
+          zoom={zoom}
+          onZoomChange={(z) => setField("canvasZoom", String(z))}
+          fixed={{
+            baseWidth,
+            baseHeight,
+            cols,
+            rows,
+            onChange: (c, r) => setField("canvasGrid", `${c},${r}`),
+            onFixBase: (w, h) => {
+              if (!fields["canvasBase"]) setField("canvasBase", `${w},${h}`);
+            },
+          }}
+        />
       </div>
     </PageShell>
   );

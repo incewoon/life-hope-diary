@@ -10,6 +10,8 @@ export const Route = createFileRoute("/strategy")({
       { name: "description", content: "LH의 Mission, Vision, 슬로건, 5대 가치와 전략목표." },
       { property: "og:title", content: "중장기 경영전략 체계도 — LH 업무수첩" },
       { property: "og:description", content: "Mission·Vision·5대 가치·전략목표 한눈에 보기." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StrategyPage,

@@ -4,6 +4,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { DocList } from "@/components/DocList";
 import { HandwritingCanvas } from "@/components/HandwritingCanvas";
 import { PageShell } from "@/components/PageShell";
+import { BusinessCardPhoto } from "@/components/BusinessCardPhoto";
 import { docTitle, useDocList } from "@/lib/use-doc-list";
 import { usePageText } from "@/lib/use-page-text";
 
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/contacts")({
   }),
   head: () => ({
     meta: [
-      { title: "연락처 카드 — LH 업무수첩" },
-      { name: "description", content: "성명·소속·직위·연락처를 카드로 정리하는 연락처 페이지." },
-      { property: "og:title", content: "연락처 카드 — LH 업무수첩" },
-      { property: "og:description", content: "자주 연락하는 담당자를 카드별로 정리하세요." },
+      { title: "명함 — LH 업무수첩" },
+      { name: "description", content: "명함 사진과 성명·소속·연락 정보를 기기에 보관합니다." },
+      { property: "og:title", content: "명함 — LH 업무수첩" },
+      { property: "og:description", content: "명함 사진과 연락 정보를 함께 정리하세요." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ContactsPage,
@@ -44,12 +47,12 @@ function ContactsPage() {
   };
 
   return (
-    <PageShell title="연락처 카드" subtitle="선택한 카드만 필기 영역이 열립니다" wide>
+    <PageShell title="명함" subtitle="명함 사진과 연락 정보를 함께 보관하세요" wide>
       <div className="grid gap-4 md:grid-cols-[16rem_1fr]">
         <DocList
           items={docs.map((d) => ({
             id: d.id,
-            title: docTitle(d, "연락처", "성명"),
+            title: docTitle(d, "명함", "성명"),
             sub:
               [d.textFields?.["소속"], d.textFields?.["연락처"]].filter(Boolean).join(" · ") ||
               undefined,
@@ -58,15 +61,15 @@ function ContactsPage() {
           onSelect={(next) => void navigate({ search: { id: next } })}
           onCreate={() => void handleCreate()}
           onDelete={(target) => void remove(target)}
-          addLabel="새 연락처"
-          emptyLabel="연락처가 없습니다. 새로 추가하세요."
+          addLabel="새 명함"
+          emptyLabel="보관한 명함이 없습니다. 새 명함을 추가하세요."
         />
 
         {selected ? (
-          <ContactDetail key={selected.id} pageId={selected.id} onFieldBlur={() => void refresh()} />
+          <ContactDetail key={selected.id} pageId={selected.id} onSaved={refresh} />
         ) : (
           <div className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-            왼쪽에서 연락처를 선택하거나 새로 추가하세요.
+            목록에서 명함을 선택하거나 새 명함을 추가하세요.
           </div>
         )}
       </div>
@@ -74,36 +77,52 @@ function ContactsPage() {
   );
 }
 
-function ContactDetail({ pageId, onFieldBlur }: { pageId: string; onFieldBlur: () => void }) {
-  const { fields, setField, status } = usePageText(pageId, "contact");
+function ContactDetail({ pageId, onSaved }: { pageId: string; onSaved: () => Promise<void> }) {
+  const { fields, setField, status, loaded } = usePageText(pageId, "contact");
+
+  useEffect(() => {
+    if (status === "saved") void onSaved();
+  }, [status, onSaved]);
+
+  if (!loaded) return <p className="text-sm text-muted-foreground">명함을 불러오는 중…</p>;
 
   return (
-    <section>
-      <div className="mb-3 flex items-center gap-3">
-        <input
-          value={fields["성명"] ?? ""}
-          onChange={(e) => setField("성명", e.target.value)}
-          onBlur={onFieldBlur}
-          placeholder="성명"
-          className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2 text-base font-semibold text-foreground outline-none focus:border-primary"
+    <section className="min-w-0">
+      <div className="mb-4 grid gap-5 rounded-xl border border-border bg-card p-4 xl:grid-cols-2">
+        <BusinessCardPhoto
+          value={fields["businessCardPhoto"] ?? ""}
+          onChange={(value) => setField("businessCardPhoto", value)}
         />
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {status === "saving" ? "저장 중…" : status === "saved" ? "저장됨" : ""}
-        </span>
-      </div>
-
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        {FIELDS.map((k) => (
-          <label key={k} className="block">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">{k}</span>
+        <div className="min-w-0">
+          <div className="mb-3 flex items-center gap-3">
+            <h2 className="flex-1 text-sm font-semibold text-foreground">명함 정보</h2>
+            <span role="status" className="shrink-0 text-xs text-muted-foreground">
+              {status === "saving" ? "저장 중…" : status === "saved" ? "저장됨" : "자동 저장"}
+            </span>
+          </div>
+          <label className="mb-3 block">
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">성명</span>
             <input
-              value={fields[k] ?? ""}
-              onChange={(e) => setField(k, e.target.value)}
-              onBlur={onFieldBlur}
-              className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+              value={fields["성명"] ?? ""}
+              onChange={(e) => setField("성명", e.target.value)}
+              placeholder="성명"
+              className="w-full rounded-xl border border-border bg-card px-3 py-2 text-base font-semibold text-foreground outline-none focus:border-primary"
             />
           </label>
-        ))}
+
+          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            {FIELDS.map((k) => (
+              <label key={k} className="block">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">{k}</span>
+                <input
+                  value={fields[k] ?? ""}
+                  onChange={(e) => setField(k, e.target.value)}
+                  className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
       </div>
 
       <HandwritingCanvas pageId={pageId} pageType="contact" grid minHeight={420} label="메모" />

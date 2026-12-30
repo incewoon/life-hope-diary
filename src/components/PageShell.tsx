@@ -23,7 +23,7 @@ const NAV: NavItem[] = [
   { to: "/contents", label: "목차", icon: BookOpen },
   { to: "/links", label: "링크", icon: Link2 },
   { to: "/calendar", label: "달력", icon: CalendarDays },
-  { to: "/contacts", label: "연락처", icon: Users },
+  { to: "/contacts", label: "명함", icon: Users },
   { to: "/family", label: "지역본부", icon: MapPin },
   { to: "/settings", label: "설정", icon: Settings },
 ];

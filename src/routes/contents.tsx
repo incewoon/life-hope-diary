@@ -24,7 +24,9 @@ export const Route = createFileRoute("/contents")({
       { title: "목차 — LH 디지털 업무수첩" },
       { name: "description", content: "업무수첩의 모든 페이지로 이동하는 목차입니다." },
       { property: "og:title", content: "목차 — LH 디지털 업무수첩" },
-      { property: "og:description", content: "월간·일간 플랜, 회의록, 연락처로 이동합니다." },
+      { property: "og:description", content: "월간·일간 플랜, 회의록, 명함으로 이동합니다." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Contents,
@@ -47,7 +49,7 @@ const STATIC_ITEMS: Item[] = [
 const TOOL_ITEMS: Item[] = [
   { to: "/notes", label: "자유 격자 노트", desc: "모눈 필기 노트 추가·삭제", icon: Grid3x3 },
   { to: "/meetings", label: "회의록", desc: "회의 정보 + 필기", icon: FileText },
-  { to: "/contacts", label: "연락처 카드", desc: "이름·소속·메모 필기", icon: Users },
+  { to: "/contacts", label: "명함", desc: "명함 사진·연락 정보·메모 필기", icon: Users },
   { to: "/family", label: "LH Family 지역본부", desc: "지역본부 주소 및 내 사무실", icon: MapPin },
   { to: "/settings", label: "설정 · 백업", desc: "백업 내보내기 / 가져오기", icon: Settings },
 ];

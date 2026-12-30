@@ -34,6 +34,7 @@ export function usePageText(pageId: string, pageType: PageType) {
 
   const setField = useCallback(
     (key: string, value: string) => {
+      setStatus("saving");
       setFields((prev) => {
         const next = { ...prev, [key]: value };
         if (timer.current) clearTimeout(timer.current);

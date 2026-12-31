@@ -7,9 +7,14 @@ export const Route = createFileRoute("/goals")({
   head: () => ({
     meta: [
       { title: "8대 경영목표 — LH 업무수첩" },
-      { name: "description", content: "주택공급 100만호부터 고객만족 BEST까지 LH 8대 경영목표." },
+      {
+        name: "description",
+        content: "고품질 주택 신속 공급부터 경영 효율성 개선까지 LH 8대 경영목표.",
+      },
       { property: "og:title", content: "8대 경영목표 — LH 업무수첩" },
-      { property: "og:description", content: "LH 중기 경영목표 8종을 카드로 정리했습니다." },
+      { property: "og:description", content: "LH 8대 경영목표와 세부 추진 과제를 카드로 정리했습니다." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: GoalsPage,
